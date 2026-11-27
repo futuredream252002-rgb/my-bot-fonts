@@ -1,57 +1,945 @@
 <!DOCTYPE html>
-<html lang="my">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>User App View</title>
-    <style>
-        body, html { 
-            font-family: sans-serif; 
-            padding: 0; 
-            margin: 0; 
-            width: 100%; 
-            height: 100%; 
-            overflow: hidden; 
-            background: #fff; 
-        }
-        #app-container { 
-            width: 100%; 
-            height: 100%; 
-        }
-        iframe { 
-            width: 100%; 
-            height: 100%; 
-            border: none; 
-        }
-        .message {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100%;
-            font-size: 16px;
-            color: gray;
-        }
-        .error { color: #ff4d4d; }
-    </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>DR-HOSTING · VPS Runner</title>
+<script src="https://cdn.jsdelivr.net/npm/@fingerprintjs/fingerprintjs@3/dist/fp.min.js"></script>
+<script>
+/* =====================================================================
+   SOURCE LOCK  (မူရင်း GitHub လိပ်စာ မဟုတ်ရင် App ကို ပိတ်မည်)
+   ---------------------------------------------------------------------
+   • မူရင်း GitHub Pages / localhost / local file (App) ကို ခွင့်ပြု
+   • ကျန်တခြား host (သူများ copy ကူးပြီး သူတို့ domain ပေါ်တင်တာ) ကို ပိတ်
+   • လုံးဝ မပိတ်ချင်ရင် SOURCE_LOCK_ENABLED = false လို့ ပြောင်းပါ
+   ===================================================================== */
+(function () {
+  var SOURCE_LOCK_ENABLED = true;                                  // false = လုံးဝ မပိတ်
+  var ORIGINAL_URL = 'https://futuredream252002-rgb.github.io/my-bot-fonts/';
+  var ALLOWED_HOSTS = [                                            // ခွင့်ပြုမည့် host များ
+    'futuredream252002-rgb.github.io',
+    'localhost',
+    '127.0.0.1'
+  ];
+  var ALLOW_LOCAL_FILE = true;                                     // Android App က local asset ဖွင့်ရင် လိုအပ်
+
+  var ok = true;
+  if (SOURCE_LOCK_ENABLED) {
+    ok = false;
+    try {
+      if (location.protocol === 'file:' && ALLOW_LOCAL_FILE) ok = true;
+      else if (ALLOWED_HOSTS.indexOf(location.hostname) !== -1) ok = true;
+    } catch (e) { ok = false; }
+  }
+
+  window.SOURCE_LOCK = { ok: ok, url: ORIGINAL_URL, host: (location.hostname || location.protocol) };
+
+  if (!ok) {
+    document.addEventListener('DOMContentLoaded', function () {
+      var src = location.hostname || location.protocol || 'unknown';
+      document.title = 'Access Denied';
+      document.body.innerHTML =
+        '<div style="max-width:560px;margin:60px auto;padding:28px;background:#252538;border:1px solid #f38ba8;' +
+        'border-radius:20px;color:#f38ba8;font-family:Segoe UI,Tahoma,sans-serif;text-align:center;line-height:1.7;">' +
+        '<div style="font-size:42px;">🚫</div>' +
+        '<h2 style="color:#f38ba8;margin:10px 0;">Access Denied</h2>' +
+        '<p style="color:#cdd6f4;">ဒီ Application ကို မူရင်း GitHub လိပ်စာမှ ဖွင့်ရပါမယ်။</p>' +
+        '<p style="color:#a6adc8;font-size:13px;">လက်ရှိ Source: <b>' + src + '</b></p>' +
+        '<a href="' + ORIGINAL_URL + '" style="display:inline-block;margin-top:16px;padding:10px 22px;' +
+        'background:#89b4fa;color:#11111b;border-radius:30px;text-decoration:none;font-weight:700;">' +
+        '➡️ မူရင်း လိပ်စာသို့ သွားမည်</a></div>';
+      document.body.style.background = '#1e1e2e';
+    });
+  }
+})();
+</script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  height: 100%;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: #1e1e2e; color: #fff; overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+body { display: flex; justify-content: center; align-items: center; padding: 12px; height: 100vh; width: 100vw; }
+.container {
+  max-width: 1500px; width: 100%; height: 98vh; max-height: 98vh;
+  background: #252538; padding: 20px 28px; border-radius: 28px;
+  box-shadow: 0 16px 48px rgba(0,0,0,0.7);
+  display: flex; flex-direction: column; gap: 10px; overflow: hidden;
+}
+.fixed-top { flex-shrink: 0; display: flex; flex-direction: column; gap: 6px; overflow: visible; }
+h2 { font-size: 28px; margin: 0 0 2px 0; color: #89b4fa; text-align: center; letter-spacing: 0.3px; }
+h4 { font-size: 18px; color: #89b4fa; margin-bottom: 4px; }
+label { font-size: 14px; color: #cdd6f4; font-weight: 600; display: block; margin-top: 4px; }
+input, textarea, button {
+  width: 100%; box-sizing: border-box; border: none; border-radius: 12px; margin-top: 4px; font-size: 14px;
+}
+input, textarea { background: #313244; color: #fff; padding: 10px 16px; }
+input[type="file"] { background: #313244; color: #cdd6f4; padding: 10px 16px; font-size: 13px; }
+button {
+  padding: 12px 16px; font-weight: 700; cursor: pointer; font-size: 15px;
+  transition: 0.2s ease; margin-top: 6px; border-radius: 12px;
+}
+button:hover:not(:disabled) { filter: brightness(1.08); transform: scale(1.01); }
+button:disabled { cursor: not-allowed; opacity: 0.55; transform: none; }
+.hidden { display: none !important; }
+.hidden-runner { display: none !important; }
+.box {
+  background: #1e1e2e; padding: 12px 18px; border-radius: 16px; border: 1px solid #313244;
+  margin-bottom: 4px; transition: all 0.3s ease;
+}
+.box-runner { border-left: 8px solid #6c7086; }
+.box-js-active { border-left: 8px solid #f9e2af !important; background: #2a2a35; }
+.box-py-active { border-left: 8px solid #306998 !important; background: #202638; }
+.box-error { border-left: 8px solid #f38ba8 !important; background: #2a1e1e !important; }
+.run-btn { background: #a6e3a1; color: #11111b; font-size: 16px; padding: 14px; font-weight: 700; }
+.run-btn-js { background: #f9e2af !important; color: #11111b; }
+.run-btn-py { background: #306998 !important; color: #fff; }
+.run-btn:disabled { background: #6c7086 !important; color: #a6adc8 !important; }
+.status {
+  margin-top: 2px; color: #f9e2af; font-family: monospace; white-space: pre-wrap;
+  text-align: center; font-weight: 600; font-size: 14px; padding: 2px 0;
+}
+.table-scroll {
+  flex: 1 1 auto; overflow-y: auto; margin-top: 2px; border-radius: 16px;
+  border: 1px solid #313244; background: #1e1e2e; min-height: 120px; max-height: 100%; width: 100%;
+}
+.table-scroll table { width: 100%; border-collapse: collapse; background: #1e1e2e; }
+.table-scroll th {
+  position: sticky; top: 0; background: #2a2a3e; color: #89b4fa;
+  padding: 12px 16px; text-align: left; border-bottom: 2px solid #45475a;
+  z-index: 2; font-size: 15px;
+}
+.table-scroll td { padding: 10px 16px; text-align: left; border-bottom: 1px solid #313244; font-size: 14px; }
+.table-scroll tr:hover { background: #2a2a3e; }
+.action-buttons { display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; }
+.btn-delete, .btn-logs {
+  width: auto; margin-top: 0; padding: 6px 16px; font-size: 12px;
+  border-radius: 30px; white-space: nowrap; font-weight: 600; letter-spacing: 0.2px;
+}
+.btn-delete { background: #f38ba8; color: #11111b; }
+.btn-logs { background: #f9e2af; color: #11111b; }
+.status-badge { display: inline-block; padding: 4px 16px; border-radius: 30px; font-size: 12px; font-weight: 700; }
+.status-online { background: #a6e3a1; color: #11111b; }
+.status-offline { background: #f38ba8; color: #11111b; }
+.running-notice {
+  background: #1a1218; border-left: 6px solid #f38ba8; padding: 14px 18px;
+  border-radius: 16px; color: #f38ba8; font-size: 14px; margin-top: 8px;
+  border: 1px solid #f38ba8; line-height: 1.5;
+}
+.btn-telegram {
+  display: inline-block !important;
+  width: auto !important;
+  background: linear-gradient(135deg, #0088cc, #229ed9) !important;
+  color: #fff !important;
+  text-decoration: none;
+  padding: 12px 22px !important;
+  border-radius: 30px !important;
+  font-weight: 700;
+  font-size: 14px;
+  box-shadow: 0 4px 14px rgba(0,136,204,0.4);
+  transition: all 0.2s ease;
+  margin-top: 8px !important;
+  border: none !important;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  z-index: 50;
+  position: relative;
+}
+.btn-telegram:hover {
+  filter: brightness(1.1);
+  transform: scale(1.03);
+  box-shadow: 0 6px 18px rgba(0,136,204,0.55);
+}
+.btn-telegram:active {
+  transform: scale(0.98);
+}
+.notification-bar {
+  background: linear-gradient(90deg, #89b4fa, #cba6f7); color: #11111b;
+  border-radius: 16px; padding: 12px 16px; margin-bottom: 8px;
+  box-shadow: 0 10px 24px rgba(0,0,0,0.28);
+}
+.notification-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.notification-title { font-size: 13px; font-weight: 800; }
+.notification-meta { font-size: 12px; font-weight: 700; color: rgba(17,17,27,0.85); }
+.notification-ticker-wrap { overflow: hidden; width: 100%; position: relative; white-space: nowrap; }
+.notification-text {
+  display: inline-block; font-size: 14px; font-weight: 700; line-height: 1.5;
+  padding-left: 100%; animation: ledTicker 15s linear infinite;
+}
+@keyframes ledTicker { 0% { transform: translate(0,0); } 100% { transform: translate(-100%,0); } }
+.spinner {
+  display: inline-block; width: 28px; height: 28px;
+  border: 4px solid #313244; border-top: 4px solid #89b4fa;
+  border-radius: 50%; animation: spin 0.8s linear infinite;
+}
+.toast {
+  position: fixed; top: 20px; right: 20px; padding: 14px 24px; border-radius: 16px;
+  color: #11111b; font-weight: 700; z-index: 9999; font-size: 14px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.6); max-width: 380px; animation: slideIn 0.3s ease-out;
+}
+@keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+.toast-success { background: #a6e3a1; }
+.toast-error { background: #f38ba8; }
+.toast-info { background: #89b4fa; }
+@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+#connecting-status { text-align: center; color: #89b4fa; padding: 24px 16px; font-size: 18px; }
+.logs-page { display: none; flex-direction: column; height: 100%; gap: 8px; }
+.logs-page.active { display: flex; }
+.chat-page { display: none; flex-direction: column; height: 100%; gap: 8px; }
+.chat-page.active { display: flex; }
+.logs-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px; flex-shrink: 0; }
+.logs-header h3 { color: #f9e2af; font-size: 20px; margin: 0; }
+.btn-back { width: auto; padding: 8px 18px; background: #6c7086; color: #fff; margin: 0; font-size: 14px; }
+.logs-content {
+  flex: 1; background: #11111b; border-radius: 16px; padding: 18px; overflow-y: auto;
+  color: #a6e3a1; font-family: monospace; font-size: 13px; white-space: pre-wrap;
+  border: 1px solid #f38ba8; min-height: 160px;
+}
+.main-content { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+#dashboard-section-table {
+  flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0;
+  overflow: hidden; margin-top: 0px;
+}
+#device-id-container {
+  cursor: pointer; background: #11111b; border: 1px dashed #89b4fa;
+  padding: 8px 18px; border-radius: 14px; margin-bottom: 4px;
+  display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;
+}
+#device-id-container span { color: #a6adc8; font-size: 13px; }
+#device-id-display { color: #89b4fa; font-family: monospace; font-size: 16px; word-break: break-all; }
+.compact-running { font-size: 13px; padding: 6px 12px; margin-top: 2px; }
+.checking-status { color: #f9e2af; font-size: 14px; text-align: center; padding: 4px 0; }
+.chat-fab {
+  position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px; border-radius: 50%;
+  background: linear-gradient(135deg, #89b4fa, #cba6f7); color: #11111b; border: none;
+  font-size: 28px; cursor: pointer; box-shadow: 0 8px 24px rgba(137,180,250,0.4);
+  transition: all 0.3s ease; z-index: 1000; display: flex; align-items: center;
+  justify-content: center; padding: 0; margin: 0;
+}
+.chat-fab:hover { transform: scale(1.1); box-shadow: 0 12px 32px rgba(137,180,250,0.6); }
+.chat-fab .badge {
+  position: absolute; top: -5px; right: -5px; background: #f38ba8; color: #11111b;
+  border-radius: 50%; width: 22px; height: 22px; font-size: 12px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.chat-fab.hidden-fab { display: none !important; }
+.chat-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px; flex-shrink: 0; }
+.chat-header h3 { color: #89b4fa; font-size: 20px; margin: 0; display: flex; align-items: center; gap: 8px; }
+.chat-header h3 .online-count { font-size: 13px; color: #a6e3a1; font-weight: 400; }
+.chat-messages {
+  flex: 1; background: #11111b; border-radius: 16px; padding: 18px; overflow-y: auto;
+  border: 1px solid #313244; min-height: 200px; display: flex; flex-direction: column; gap: 8px;
+}
+.chat-message {
+  padding: 10px 14px; border-radius: 12px; max-width: 80%; word-wrap: break-word;
+  animation: fadeIn 0.3s ease; transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.chat-message.own { transform-origin: right bottom; }
+.chat-message.other { transform-origin: left bottom; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.chat-message.own { background: #89b4fa; color: #11111b; align-self: flex-end; border-bottom-right-radius: 4px; }
+.chat-message.other { background: #313244; color: #cdd6f4; align-self: flex-start; border-bottom-left-radius: 4px; }
+.chat-message .sender { font-size: 12px; font-weight: 600; opacity: 0.7; margin-bottom: 2px; display: flex; justify-content: space-between; align-items: center; }
+.chat-message .time { font-size: 10px; opacity: 0.5; margin-left: 8px; }
+.chat-message .text { font-size: 14px; line-height: 1.4; word-wrap: break-word; overflow-wrap: break-word; }
+.chat-input-area { display: flex; gap: 10px; flex-shrink: 0; padding-top: 8px; }
+.chat-input-area input {
+  flex: 1; padding: 12px 16px; border-radius: 12px; border: 1px solid #313244;
+  background: #1e1e2e; color: #fff; font-size: 16px; margin: 0;
+}
+.chat-input-area input:focus { outline: none; border-color: #89b4fa; box-shadow: 0 0 0 3px rgba(137,180,250,0.2); }
+.chat-input-area button {
+  width: auto; padding: 12px 24px; background: #89b4fa; color: #11111b;
+  font-weight: 700; margin: 0; border-radius: 12px; white-space: nowrap;
+}
+.chat-input-area button:hover { background: #74a7e8; }
+.chat-input-area button:disabled { opacity: 0.5; cursor: not-allowed; }
+.chat-messages .chat-placeholder { color: #6c7086; text-align: center; padding: 40px 0; }
+.app-footer { flex-shrink: 0; text-align: center; padding-top: 6px; }
+.source-link { color: #6c7086; font-size: 12px; text-decoration: none; transition: color 0.2s ease; }
+.source-link:hover { color: #89b4fa; }
+@media (max-width: 700px) {
+  .container { padding: 12px; height: 98vh; max-height: 98vh; }
+  h2 { font-size: 22px; }
+  .action-buttons { gap: 4px; }
+  .btn-delete, .btn-logs { font-size: 11px; padding: 4px 12px; }
+  .table-scroll th, .table-scroll td { padding: 8px 10px; font-size: 12px; }
+  .chat-fab { width: 50px; height: 50px; font-size: 22px; bottom: 20px; right: 20px; }
+  .chat-message { max-width: 90%; }
+  .chat-input-area input { font-size: 16px !important; }
+}
+</style>
 </head>
 <body>
-    <div id="app-container">
-        <div class="message">ချိတ်ဆက်နေသည်၊ ခဏစောင့်ပါ...</div>
+<div class="container">
+  <div class="main-content" id="main-content">
+    <div class="fixed-top">
+      <div id="notification-bar" class="notification-bar hidden">
+        <div class="notification-header-row">
+          <div class="notification-title">📢 Admin Notification</div>
+          <div id="notification-meta" class="notification-meta"></div>
+        </div>
+        <div class="notification-ticker-wrap">
+          <div id="notification-text" class="notification-text"></div>
+        </div>
+      </div>
+      <div id="login-section">
+        <h2>🚀 DR-HOSTING · VPS Server</h2>
+        <div id="connecting-status">
+          <div class="spinner"></div><br />Connecting to Dedicated Server...
+        </div>
+      </div>
+      <div id="dashboard-section" class="hidden">
+        <div id="device-id-container" onclick="copyDeviceId()">
+          <div>
+            <span style="display:block; color:#a6adc8; font-size:13px;">🆔 Device ID (Click to Copy)</span>
+            <strong id="device-id-display" style="color:#89b4fa; font-family:monospace; font-size:17px;">Loading...</strong>
+          </div>
+        </div>
+        <div id="file-selector-box" class="box" style="border-left: 8px solid #89b4fa; margin-bottom: 8px;">
+          <h4>📂 Select Bot File (.js / .py)</h4>
+          <input type="file" id="unified-file" accept=".js,.py" onchange="handleUnifiedFileSelect()" />
+        </div>
+        <div id="runner-panel" class="box box-runner hidden-runner">
+          <h4 id="runner-title">🤖 Bot Runner Panel</h4>
+          <div id="checking-status" class="checking-status hidden">⏳ Checking file availability...</div>
+          <button id="dynamic-run-btn" class="run-btn hidden" onclick="triggerExecution()">▶️ Run Start</button>
+        </div>
+        <div id="running-notice-section" class="running-notice compact-running hidden">
+          ⚠️ <strong>Admin သတ်မှတ်ထားသော File Limit ပြည့်သွားပါပြီ။</strong><br />
+          File အသစ် ပြန်တင်နိုင်ရန် အသုံးပြုထားသော Process ကို Delete လုပ်ပါ (သို့မဟုတ်) ADMIN ထံဆက်သွယ်ပါ။<br />
+          <div style="margin-top:10px; text-align:center;">
+            <button type="button" class="btn-telegram" onclick="openTelegramAdmin()">
+              📲 Admin ကို Telegram ဖြင့် ဆက်သွယ်ရန်
+            </button>
+          </div>
+        </div>
+        <div class="status" id="status"></div>
+      </div>
     </div>
-    <script>       
-        async function loadAppView() {
-            const container = document.getElementById("app-container");           
-            try {
-                 const response = await fetch('http://172.105.196.6:2026/api/get-app-view');
-                const result = await response.json();
-                if (result.success && result.content) {                                     container.innerHTML = `<iframe sandbox="allow-scripts allow-same-origin allow-forms allow-modals" srcdoc="${result.content.replace(/"/g, '&quot;')}"></iframe>`;
-                } else {
-                    container.innerHTML = `<div class="message error">အချက်အလက် မရှိတော့ပါ။ (သို့မဟုတ် Admin မှ ဖျက်ထားသည်)</div>`;
-                }
-            } catch (error) {
-                console.error("Connection Error:", error);
-                container.innerHTML = `<div class="message error">ဆာဗာသို့ ချိတ်ဆက်၍ မရပါ။</div>`;
-            }
-        }        
-        loadAppView();
-    </script></body></html>
+    <div id="dashboard-section-table" class="hidden">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Process Name</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="history-list">
+            <tr><td colspan="3" style="text-align:center; color:#cdd6f4; padding:24px;">Loading processes...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="logs-page" id="logs-page">
+    <div class="logs-header">
+      <h3 id="logs-title">📋 Logs</h3>
+      <div>
+        <button class="btn-back" style="background:#89b4fa; color:#11111b; margin-right:6px;" onclick="refreshLogs()">🔄 Refresh</button>
+        <button class="btn-back" onclick="closeLogs()">⬅️ Back</button>
+      </div>
+    </div>
+    <div class="logs-content" id="logs-content">
+      <div style="color:#89b4fa; text-align:center; padding:40px 0;">⏳ Loading logs...</div>
+    </div>
+  </div>
+  <div class="chat-page" id="chat-page">
+    <div class="chat-header">
+      <h3>💬 User Chat <span class="online-count" id="online-count">(0 online)</span></h3>
+      <button class="btn-back" onclick="closeChat()">⬅️ Back</button>
+    </div>
+    <div class="chat-messages" id="chat-messages">
+      <div class="chat-placeholder">💬 No messages yet. Start the conversation!</div>
+    </div>
+    <div class="chat-input-area">
+      <input type="text" id="chat-input" placeholder="Type your message..." autocomplete="off" />
+      <button id="chat-send-btn" onclick="sendMessage()">📤 Send</button>
+    </div>
+  </div>
+  <div class="app-footer">
+    <a class="source-link" href="https://futuredream252002-rgb.github.io/my-bot-fonts/" target="_blank" rel="noopener">🔗 Original Source</a>
+  </div>
+</div>
+<button class="chat-fab" id="chat-fab" onclick="openChat()">💬<span class="badge" id="chat-badge" style="display:none;">0</span></button>
+<script>
+const BACKEND_URL = 'http://172.105.196.6:2026';
+const APP_NAME = 'DR-HOSTING';
+const APP_VERSION = '1.0';
+const SESSION_STORAGE_KEY = 'dr_hosting_session_token';
+let sessionToken = localStorage.getItem(SESSION_STORAGE_KEY) || null;
+let chatDeviceId = null;
+let chatUsername = '';
+let chatInterval = null;
+let unreadCount = 0;
+let isChatOpen = false;
+let currentLogProject = '';
+let detectedType = null;
+const uploadedContents = { js: '', py: '' };
+const uploadedFileNames = { js: '', py: '' };
+let isRunning = false;
+let cachedDeviceId = null;
+let deviceIdLoading = false;
+let deviceIdResolvers = [];
+function getAuthHeaders(extra = {}) {
+  const h = {
+    'Content-Type': 'application/json',
+    'x-app-name': APP_NAME,
+    'x-app-version': APP_VERSION,
+    ...extra
+  };
+  if (sessionToken) h['x-session-token'] = sessionToken;
+  return h;
+}
+
+async function apiFetch(path, options = {}) {
+  // Always inject deviceId into JSON body for POST/PUT/DELETE
+  const method = (options.method || 'GET').toUpperCase();
+  if (['POST', 'PUT', 'DELETE', 'PATCH'].includes(method)) {
+    try {
+      const deviceId = await getCachedDeviceId();
+      let bodyObj = {};
+      if (options.body) {
+        try { bodyObj = JSON.parse(options.body); } catch (_) { bodyObj = {}; }
+      }
+      if (!bodyObj.deviceId) bodyObj.deviceId = deviceId;
+      options = { ...options, body: JSON.stringify(bodyObj) };
+    } catch (_) { /* ignore deviceId injection errors */ }
+  }
+
+  const res = await fetch(BACKEND_URL + path, {
+    ...options,
+    headers: getAuthHeaders(options.headers || {})
+  });
+  if (res.status === 401) {
+    sessionToken = null;
+    localStorage.removeItem(SESSION_STORAGE_KEY);
+    showToast('⚠️ Session expired. Reloading...', 'error');
+    setTimeout(() => location.reload(), 1500);
+    throw new Error('Session expired');
+  }
+  return res;
+}
+async function getDeviceId() {
+  try {
+    if (typeof FingerprintJS !== 'undefined') {
+      const fp = await FingerprintJS.load();
+      const result = await fp.get();
+      const fingerprint = result.visitorId;
+      localStorage.setItem('vps_device_fingerprint', fingerprint);
+      return fingerprint;
+    }
+    return getFallbackDeviceId();
+  } catch (e) {
+    console.warn('FingerprintJS error:', e);
+    return getFallbackDeviceId();
+  }
+}
+function getFallbackDeviceId() {
+  try {
+    let id = localStorage.getItem('vps_device_id');
+    if (!id) {
+      id = 'device_' + Math.random().toString(36).slice(2, 15) + Date.now().toString(36);
+      localStorage.setItem('vps_device_id', id);
+    }
+    return id;
+  } catch { return 'device_fallback_' + Date.now(); }
+}
+async function getCachedDeviceId() {
+  if (cachedDeviceId) return cachedDeviceId;
+  const stored = localStorage.getItem('vps_device_fingerprint');
+  if (stored) { cachedDeviceId = stored; return stored; }
+  if (deviceIdLoading) return new Promise(r => deviceIdResolvers.push(r));
+  deviceIdLoading = true;
+  try {
+    cachedDeviceId = await getDeviceId();
+    deviceIdResolvers.forEach(r => r(cachedDeviceId));
+    deviceIdResolvers = [];
+    return cachedDeviceId;
+  } finally { deviceIdLoading = false; }
+}
+async function displayDeviceId() {
+  const el = document.getElementById('device-id-display');
+  if (!el) return;
+  try { el.textContent = await getCachedDeviceId(); }
+  catch { el.textContent = 'Error loading device ID'; }
+}
+async function copyDeviceId() {
+  try {
+    const id = await getCachedDeviceId();
+    await navigator.clipboard.writeText(id);
+    showToast('📋 Device ID copied!', 'success');
+  } catch {
+    try { showToast('📋 Device ID: ' + (await getCachedDeviceId()), 'info'); }
+    catch { showToast('❌ Cannot read Device ID', 'error'); }
+  }
+}
+
+function showToast(msg, type = 'info') {
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const t = document.createElement('div');
+  t.className = `toast toast-${type}`;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 5000);
+}
+
+// Telegram Admin chat ဖွင့်ရန် (WebView / App ထဲမှာပါ အလုပ်လုပ်အောင်)
+function openTelegramAdmin() {
+  const username = 'zawzawaung777777777';
+  const tgApp = 'tg://resolve?domain=' + username;
+  const tgWeb = 'https://t.me/' + username;
+  try {
+    // Telegram App ကို အရင်ကြိုးစား
+    window.location.href = tgApp;
+    // App မရှိရင် browser နဲ့ ဖွင့်
+    setTimeout(function () {
+      window.open(tgWeb, '_blank');
+    }, 800);
+  } catch (e) {
+    window.open(tgWeb, '_blank');
+  }
+}
+
+function formatNotificationTime(v) {
+  if (!v) return '';
+  const d = new Date(v);
+  return isNaN(d.getTime()) ? '' : d.toLocaleString();
+}
+function hideNotificationBar() {
+  document.getElementById('notification-bar')?.classList.add('hidden');
+}
+function showNotificationBar(n) {
+  const bar = document.getElementById('notification-bar');
+  const txt = document.getElementById('notification-text');
+  const meta = document.getElementById('notification-meta');
+  if (!bar || !txt || !meta || !n || !n.message) { hideNotificationBar(); return; }
+  txt.textContent = n.message;
+  meta.textContent = formatNotificationTime(n.createdAt);
+  bar.classList.remove('hidden');
+}
+async function loadNotification() {
+  try {
+    const res = await apiFetch('/api/get-notification', {
+      method: 'POST',
+      body: JSON.stringify({})
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (data.success && data.notification) showNotificationBar(data.notification);
+    else hideNotificationBar();
+  } catch (e) { console.error('Notification load error:', e); }
+}
+function ensureExtension(name, type) {
+  const c = name.trim().replace(/\s+/g, '-');
+  if (!c) return '';
+  return /\.[a-z0-9]+$/i.test(c) ? c : `${c}.${type}`;
+}
+async function checkFileNameAvailability(fileName, type) {
+  try {
+    const res = await apiFetch('/api/check-file-name', {
+      method: 'POST',
+      body: JSON.stringify({ fileName, botType: type })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return await res.json();
+  } catch (e) {
+    return { success: false, isAvailable: false, message: e.message };
+  }
+}
+
+async function handleUnifiedFileSelect() {
+  const fileInput = document.getElementById('unified-file');
+  const file = fileInput.files[0];
+  const panel = document.getElementById('runner-panel');
+  const title = document.getElementById('runner-title');
+  const runBtn = document.getElementById('dynamic-run-btn');
+  const checkingStatus = document.getElementById('checking-status');
+
+  if (!file) { resetPanelUI(); return; }
+  const ext = file.name.split('.').pop().toLowerCase();
+  if (ext !== 'js' && ext !== 'py') {
+    showToast('❌ Only .js or .py accepted', 'error');
+    fileInput.value = '';
+    resetPanelUI();
+    return;
+  }
+
+  panel.classList.remove('hidden-runner');
+  checkingStatus.classList.remove('hidden');
+  checkingStatus.textContent = `⏳ Checking "${file.name}" availability...`;
+  title.innerHTML = '🔍 Checking...';
+  runBtn.className = 'run-btn hidden';
+
+  setupFileData(ext, file);
+  const result = await checkFileNameAvailability(file.name, ext);
+  checkingStatus.classList.add('hidden');
+
+  if (result.success && result.isAvailable) {
+    detectedType = ext;
+    panel.className = ext === 'js' ? 'box box-runner box-js-active' : 'box box-runner box-py-active';
+    title.innerHTML = ext === 'js' ? '📦 Node.js Ready to Run' : '🐍 Python Ready to Run';
+    runBtn.className = ext === 'js' ? 'run-btn run-btn-js' : 'run-btn run-btn-py';
+    runBtn.textContent = ext === 'js' ? '▶️ Run Start (Node.js)' : '▶️ Run Start (Python)';
+    runBtn.classList.remove('hidden');
+    showToast(`✅ "${file.name}" is available`, 'success');
+  } else {
+    detectedType = null;
+    panel.className = 'box box-runner box-error';
+    let msg = 'File name is already taken';
+    if (result.fileExists) msg = `"${file.name}" is already in use on server`;
+    else if (result.pm2Running) msg = `"${file.name}" is already running`;
+    else if (result.isTaken) msg = `"${file.name}" is used by another device`;
+    else if (result.message) msg = result.message;
+
+    title.innerHTML = `❌ "${file.name}" name is already in use. Please rename your file.`;
+    runBtn.className = 'run-btn hidden';
+    showToast(`❌ ${msg}`, 'error');
+    fileInput.value = '';
+  }
+}
+
+function resetPanelUI() {
+  detectedType = null;
+  document.getElementById('runner-panel').className = 'box box-runner hidden-runner';
+  document.getElementById('runner-title').innerHTML = '🤖 Bot Runner Panel';
+  document.getElementById('dynamic-run-btn').className = 'run-btn hidden';
+  document.getElementById('checking-status').classList.add('hidden');
+  uploadedContents.js = '';
+  uploadedContents.py = '';
+  uploadedFileNames.js = '';
+  uploadedFileNames.py = '';
+}
+
+function setupFileData(type, file) {
+  const other = type === 'js' ? 'py' : 'js';
+  uploadedFileNames[type] = file.name;
+  uploadedFileNames[other] = '';
+  const reader = new FileReader();
+  reader.onload = e => {
+    uploadedContents[type] = e.target.result || '';
+    uploadedContents[other] = '';
+  };
+  reader.onerror = () => showToast('❌ Cannot read file', 'error');
+  reader.readAsText(file);
+}
+
+function triggerExecution() { if (detectedType) runFile(detectedType); }
+
+async function runFile(type) {
+  if (isRunning) return;
+  const runBtn = document.getElementById('dynamic-run-btn');
+  const fileName = ensureExtension(uploadedFileNames[type], type);
+
+  if (!fileName) { showToast('Please select a file first', 'error'); return; }
+  if (!uploadedContents[type] || !String(uploadedContents[type]).trim()) {
+    showToast('File is empty', 'error'); return;
+  }
+
+  isRunning = true;
+  runBtn.disabled = true;
+  const originalText = runBtn.textContent;
+  runBtn.textContent = '⏳ Saving file...';
+
+  try {
+    const saveRes = await apiFetch('/api/save-file', {
+      method: 'POST',
+      body: JSON.stringify({ botType: type, fileName, content: uploadedContents[type] })
+    });
+    const saveData = await saveRes.json();
+    if (!saveData.success) {
+      showToast('❌ Save failed: ' + (saveData.message || 'Unknown'), 'error');
+      runBtn.disabled = false; runBtn.textContent = originalText; isRunning = false;
+      return;
+    }
+    showToast('💾 File saved: ' + fileName, 'success');
+    runBtn.textContent = '⏳ Starting process...';
+
+    const runRes = await apiFetch('/api/run-file', {
+      method: 'POST',
+      body: JSON.stringify({ botType: type, fileName })
+    });
+    const runData = await runRes.json();
+    if (!runData.success) {
+      showToast('❌ Run failed: ' + (runData.message || 'Unknown'), 'error');
+      runBtn.disabled = false; runBtn.textContent = originalText; isRunning = false;
+      return;
+    }
+    showToast(`✅ ${runData.message || 'Process started'}`, 'success');
+    resetAllInputs();
+    setTimeout(() => location.reload(), 1000);
+  } catch (err) {
+    showToast('❌ Network error: ' + err.message, 'error');
+    runBtn.disabled = false; runBtn.textContent = originalText; isRunning = false;
+  }
+}
+
+function resetAllInputs() {
+  const fi = document.getElementById('unified-file');
+  if (fi) fi.value = '';
+  isRunning = false;
+  resetPanelUI();
+}
+
+function updateUploadUIState(processes, maxAllowed = 1) {
+  const reached = processes.length >= maxAllowed;
+  document.getElementById('file-selector-box').classList.toggle('hidden', reached);
+  document.getElementById('runner-panel').classList.toggle('hidden', reached);
+  document.getElementById('running-notice-section').classList.toggle('hidden', !reached);
+  if (reached) resetPanelUI();
+}
+async function deleteProcess(processId, projectName) {
+  if (!confirm(`Delete "${projectName}"?\n\n⚠️ This will:\n- Stop the process\n- Remove the file from VPS\n- Remove from history`)) return;
+  try {
+    const res = await apiFetch(`/api/history/${encodeURIComponent(processId)}`, {
+      method: 'DELETE',
+      body: JSON.stringify({ name: projectName })
+    });
+    const data = await res.json();
+    if (data.success) {
+      showToast(`✅ ${data.message}`, 'success');
+      await loadActivePM2Processes();
+    } else showToast('❌ Delete failed: ' + (data.message || 'Unknown'), 'error');
+  } catch (err) {
+    showToast('❌ Delete API error: ' + err.message, 'error');
+  }
+}
+
+async function loadActivePM2Processes() {
+  const tbody = document.getElementById('history-list');
+  try {
+    const res = await apiFetch('/api/get-pm2-list', { method: 'POST', body: JSON.stringify({}) });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    tbody.innerHTML = '';
+    const processes = data.processes || [];
+    const maxAllowed = data.maxAllowed || 1;
+    updateUploadUIState(processes, maxAllowed);
+
+    if (processes.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color:#cdd6f4; padding:24px;">📭 No PM2 process running.</td></tr>';
+      return;
+    }
+    processes.forEach((proc, idx) => {
+      const isOnline = proc.status === 'online';
+      const pid = proc.pm_id !== undefined && proc.pm_id !== null ? proc.pm_id : idx;
+      tbody.innerHTML += `
+        <tr>
+          <td><strong>${proc.name}</strong></td>
+          <td><span class="status-badge ${isOnline ? 'status-online' : 'status-offline'}">${isOnline ? '🟢 Run' : '🔴 Error'}</span></td>
+          <td><div class="action-buttons">
+            <button class="btn-logs" onclick="openLogsPage('${proc.name}')">📄 Logs</button>
+            <button class="btn-delete" onclick="deleteProcess('${pid}', '${proc.name}')">🗑️ Delete</button>
+          </div></td>
+        </tr>`;
+    });
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#f38ba8; padding:24px;">❌ Server error: ${err.message}</td></tr>`;
+  }
+}
+function openLogsPage(name) {
+  currentLogProject = name;
+  document.getElementById('main-content').classList.add('hidden');
+  document.getElementById('logs-page').classList.add('active');
+  document.getElementById('logs-title').textContent = `📋 PM2 Logs - ${name}`;
+  fetchLogs(name);
+}
+function closeLogs() {
+  document.getElementById('logs-page').classList.remove('active');
+  document.getElementById('main-content').classList.remove('hidden');
+}
+function refreshLogs() { if (currentLogProject) fetchLogs(currentLogProject); }
+
+async function fetchLogs(name) {
+  const div = document.getElementById('logs-content');
+  div.innerHTML = '<div style="color:#89b4fa; text-align:center; padding:40px 0;">⏳ Fetching logs...</div>';
+  try {
+    const res = await apiFetch('/api/logs', { method: 'POST', body: JSON.stringify({ projectName: name }) });
+    const data = await res.json();
+    div.textContent = data.logs || 'No logs found.';
+  } catch (e) { div.textContent = 'Error: ' + e.message; }
+}
+async function autoLoginVPS() {
+  const status = document.getElementById('connecting-status');
+  try {
+    const deviceId = await getCachedDeviceId();
+    if (sessionToken) {
+      const ping = await fetch(BACKEND_URL + '/api/get-pm2-list', {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({})
+      });
+      if (ping.ok) {
+        showDashboard();
+        return;
+      }
+      sessionToken = null;
+      localStorage.removeItem(SESSION_STORAGE_KEY);
+    }
+    const res = await fetch(BACKEND_URL + '/api/verify-vps', {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ deviceId })
+    });
+    if (res.status === 403 || res.status === 401) {
+      const e = await res.json();
+      status.innerHTML = `❌ ${e.message || 'Authentication Failed'}<br><span style="font-size:14px;color:#f38ba8;">${e.error || ''}</span>`;
+      return;
+    }
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (data.success && data.token) {
+      sessionToken = data.token;
+      localStorage.setItem(SESSION_STORAGE_KEY, sessionToken);
+      showDashboard();
+    } else {
+      status.innerHTML = '❌ Connection Failed: ' + (data.message || 'Unknown');
+    }
+  } catch (err) {
+    console.error(err);
+    status.innerHTML = '⚠️ Network Error!<br><span style="font-size:14px;color:#f38ba8;">Cannot connect to Backend.</span>';
+  }
+}
+
+async function showDashboard() {
+  document.getElementById('login-section').classList.add('hidden');
+  document.getElementById('dashboard-section').classList.remove('hidden');
+  document.getElementById('dashboard-section-table').classList.remove('hidden');
+  await loadActivePM2Processes();
+  await loadNotification();
+  await initChat();
+}
+async function initChat() {
+  chatDeviceId = await getCachedDeviceId();
+  chatUsername = chatDeviceId.substring(0, 12);
+  await loadChatMessages();
+  if (chatInterval) clearInterval(chatInterval);
+  chatInterval = setInterval(loadChatMessages, 3000);
+  document.getElementById('chat-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); sendMessage(); }
+  });
+}
+
+function openChat() {
+  isChatOpen = true;
+  document.getElementById('chat-fab').classList.add('hidden-fab');
+  document.getElementById('main-content').classList.add('hidden');
+  document.getElementById('logs-page').classList.remove('active');
+  document.getElementById('chat-page').classList.add('active');
+  unreadCount = 0;
+  updateChatBadge();
+  loadChatMessages();
+  setTimeout(() => {
+    const i = document.getElementById('chat-input');
+    i.focus(); i.setSelectionRange(i.value.length, i.value.length);
+  }, 300);
+}
+function closeChat() {
+  isChatOpen = false;
+  document.getElementById('chat-fab').classList.remove('hidden-fab');
+  document.getElementById('chat-page').classList.remove('active');
+  document.getElementById('main-content').classList.remove('hidden');
+  updateChatBadge();
+}
+async function sendMessage() {
+  const input = document.getElementById('chat-input');
+  const msg = input.value.trim();
+  const btn = document.getElementById('chat-send-btn');
+  if (!msg) { showToast('Type a message first', 'info'); return; }
+  if (!chatDeviceId) {
+    chatDeviceId = await getCachedDeviceId();
+    chatUsername = chatDeviceId.substring(0, 12);
+  }
+  btn.disabled = true;
+  btn.textContent = '⏳ Sending...';
+  try {
+    const res = await apiFetch('/api/chat/send', {
+      method: 'POST',
+      body: JSON.stringify({ username: chatUsername, message: msg })
+    });
+    const data = await res.json();
+    if (data.success) {
+      input.value = '';
+      addMessageToUI(chatDeviceId, chatUsername, msg, true);
+      setTimeout(() => input.focus(), 100);
+    } else showToast('❌ ' + (data.message || 'Failed'), 'error');
+  } catch (e) {
+    showToast('❌ Network error: ' + e.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '📤 Send';
+    input.focus();
+  }
+}
+function addMessageToUI(deviceId, username, message, isOwn) {
+  const container = document.getElementById('chat-messages');
+  const time = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  const sender = isOwn ? 'You' : (username || deviceId?.slice(0, 10) || 'Anon');
+  container.querySelector('.chat-placeholder')?.remove();
+  const div = document.createElement('div');
+  div.className = `chat-message ${isOwn ? 'own' : 'other'}`;
+  div.innerHTML = `
+    <div class="sender">${isOwn ? '👤 You' : '👤 ' + sender}<span class="time">${time}</span></div>
+    <div class="text">${escapeHtml(message)}</div>`;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+async function loadChatMessages() {
+  try {
+    const container = document.getElementById('chat-messages');
+    const res = await apiFetch('/api/chat/messages', { method: 'POST', body: JSON.stringify({}) });
+    const data = await res.json();
+    if (!data.success) return;
+    const msgs = data.messages || [];
+    if (msgs.length === 0) {
+      container.innerHTML = '<div class="chat-placeholder">💬 No messages yet. Start the conversation!</div>';
+      return;
+    }
+    const wasAtBottom = container.scrollTop + container.clientHeight >= container.scrollHeight - 50;
+    container.innerHTML = '';
+    msgs.forEach(m => {
+      const isOwn = m.deviceId === chatDeviceId;
+      const time = m.createdAt ? new Date(m.createdAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '';
+      const sender = m.username || m.deviceId?.slice(0, 10) || 'Anon';
+      const div = document.createElement('div');
+      div.className = `chat-message ${isOwn ? 'own' : 'other'}`;
+      div.innerHTML = `
+        <div class="sender">${isOwn ? '👤 You' : '👤 ' + sender}<span class="time">${time}</span></div>
+        <div class="text">${escapeHtml(m.message)}</div>`;
+      container.appendChild(div);
+    });
+    if (data.onlineCount !== undefined) {
+      document.getElementById('online-count').textContent = `(${data.onlineCount} online)`;
+    }
+    if (wasAtBottom) container.scrollTop = container.scrollHeight;
+  } catch (e) { /* silent */ }
+}
+function escapeHtml(t) {
+  const d = document.createElement('div');
+  d.textContent = t;
+  return d.innerHTML;
+}
+function updateChatBadge() {
+  const b = document.getElementById('chat-badge');
+  const f = document.getElementById('chat-fab');
+  if (unreadCount > 0 && !f.classList.contains('hidden-fab')) {
+    b.style.display = 'flex';
+    b.textContent = unreadCount > 99 ? '99+' : unreadCount;
+  } else b.style.display = 'none';
+}
+window.onload = async () => {
+  if (window.SOURCE_LOCK && window.SOURCE_LOCK.ok === false) return; // Source lock ပိတ်ထားရင် ဘာမှ မလုပ်
+  await displayDeviceId();
+  await autoLoginVPS();
+  setInterval(async () => {
+    if (!document.getElementById('dashboard-section').classList.contains('hidden')) {
+      await loadActivePM2Processes();
+      await loadNotification();
+    }
+  }, 15000);
+};
+</script></body></html>
