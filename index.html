@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User App View</title>
+    <style>
+        body, html { 
+            font-family: sans-serif; 
+            padding: 0; 
+            margin: 0; 
+            width: 100%; 
+            height: 100%; 
+            overflow: hidden; 
+            background: #fff; 
+        }
+        #app-container { 
+            width: 100%; 
+            height: 100%; 
+        }
+        iframe { 
+            width: 100%; 
+            height: 100%; 
+            border: none; 
+        }
+        .message {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            font-size: 16px;
+            color: gray;
+        }
+        .error { color: #ff4d4d; }
+    </style>
+</head>
+<body>
+    <div id="app-container">
+        <div class="message">ချိတ်ဆက်နေသည်၊ ခဏစောင့်ပါ...</div>
+    </div>
+    <script>       
+        async function loadAppView() {
+            const container = document.getElementById("app-container");           
+            try {
+                 const response = await fetch('http://172.105.196.6:2026/api/get-app-view');
+                const result = await response.json();
+                if (result.success && result.content) {                                     container.innerHTML = `<iframe sandbox="allow-scripts allow-same-origin allow-forms allow-modals" srcdoc="${result.content.replace(/"/g, '&quot;')}"></iframe>`;
+                } else {
+                    container.innerHTML = `<div class="message error">အချက်အလက် မရှိတော့ပါ။ (သို့မဟုတ် Admin မှ ဖျက်ထားသည်)</div>`;
+                }
+            } catch (error) {
+                console.error("Connection Error:", error);
+                container.innerHTML = `<div class="message error">ဆာဗာသို့ ချိတ်ဆက်၍ မရပါ။</div>`;
+            }
+        }        
+        loadAppView();
+    </script></body></html>
